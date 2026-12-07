@@ -9,12 +9,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'apoio.dart';
 
+late DateTime agora;
+
 Future<void> abrir(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({});
+  agora = DateTime(2026, 12, 7, 20);
   final ambiente = Ambiente(
     preferencias: await Preferencias.carregar(),
     efeitos: Efeitos.silencioso(),
     aleatorio: Fixo(24), // secreto 25
+    agora: () => agora,
   );
   await tester.pumpWidget(
     MaterialApp(theme: temaEmprensadinho(), home: TelaJogo(ambiente: ambiente, jogadores: 4)),
@@ -22,7 +26,9 @@ Future<void> abrir(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Um toque de gente: o relógio anda um segundo antes.
 Future<void> tocar(WidgetTester tester, String texto) async {
+  agora = agora.add(const Duration(seconds: 1));
   await tester.tap(find.text(texto));
   await tester.pumpAndSettle();
 }
@@ -81,6 +87,18 @@ void main() {
     await tocar(tester, 'Mudar para Sortear');
     expect(find.text('1 a 50'), findsOneWidget);
     expect(find.text('Já sorteei um número. Passe o celular e boa sorte!'), findsOneWidget);
+  });
+
+  testWidgets('toque duplo ao esconder não entrega o número', (tester) async {
+    await abrir(tester);
+    await tocar(tester, 'Escolher');
+    await tocar(tester, '30');
+    await tester.tap(find.text('30')); // segundo toque do mesmo gesto, sem o relógio andar
+    await tester.pumpAndSettle();
+    expect(find.text('Achou o número!'), findsNothing);
+    expect(find.text('Pronto, está escondido. Passe o celular.'), findsOneWidget);
+    await tocar(tester, '30'); // depois, já é palpite de outro jogador
+    expect(find.text('Achou o número!'), findsOneWidget);
   });
 
   testWidgets('confirma antes de abandonar', (tester) async {

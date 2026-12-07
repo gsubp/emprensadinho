@@ -10,6 +10,7 @@ class Efeitos {
 
   final bool _ligado;
   final _tocadores = <String, AudioPlayer>{};
+  Future<void>? _semFoco;
 
   Future<void> inicio() => _efeito('inicio.wav', HapticFeedback.mediumImpact);
 
@@ -23,6 +24,11 @@ class Efeitos {
     if (!_ligado) return;
     try {
       await vibrar();
+      // Sem pedir o foco de áudio: a música de outro app no mesmo celular continua tocando. Vem antes de criar os
+      // tocadores, que herdam esse contexto.
+      await (_semFoco ??= AudioPlayer.global.setAudioContext(
+        AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build(),
+      ));
       var tocador = _tocadores[som];
       if (tocador == null) {
         // Criado na primeira vez, e não no construtor, porque o canal da plataforma só existe depois do runApp.
