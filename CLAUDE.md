@@ -45,3 +45,16 @@ português (O que foi feito / Por quê / Como testar). Commits em português no 
 **O repositório é público.** Chave de assinatura, senha, `android/key.properties`, `ANALISE-ZERO-A-CINQUENTA.md`,
 `.remember/`, `.playwright-mcp/`, `.github/modernize/` e `.superpowers/` nunca entram no git (estão no `.gitignore`).
 Confira o `git status` antes de cada commit.
+
+## Release (APK no GitHub Releases)
+
+- `git flow release start X.Y.Z`, ajustar `version: X.Y.Z+N` no `pubspec.yaml` e `git flow release finish`, depois
+  `git push origin main develop --tags`. A tag `vX.Y.Z` dispara `.github/workflows/release.yml`: análise, testes,
+  APK assinado e um release com `emprensadinho-vX.Y.Z.apk`.
+- O `versionCode` é `X*10000 + Y*100 + Z`. Ele só pode subir, senão o Android recusa instalar por cima.
+- **Chave de assinatura:** `~/.android/emprensadinho-release.jks`, com a senha em `~/.android/emprensadinho-release.senha`
+  (alias `emprensadinho`). O build local lê `android/key.properties`; sem ele, o release sai com a chave de debug e o
+  Gradle avisa. No CI, os secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e
+  `ANDROID_KEY_PASSWORD` fazem esse papel.
+- **O backup da chave e da senha é responsabilidade do usuário.** Sem eles, nenhuma versão nova instala por cima da que
+  está nos celulares dos amigos.
