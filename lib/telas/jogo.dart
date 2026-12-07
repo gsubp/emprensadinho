@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../ambiente.dart';
+import '../jogo/intervalo.dart';
 import '../jogo/regras.dart';
 import '../tema.dart';
+import 'configuracoes.dart';
+import 'intervalo.dart';
+import 'jogadores.dart';
 
 const _colunas = 5;
 
 class TelaJogo extends StatefulWidget {
-  const TelaJogo({super.key, required this.ambiente});
+  const TelaJogo({super.key, required this.ambiente, required this.jogadores});
 
   final Ambiente ambiente;
+  final int jogadores;
 
   @override
   State<TelaJogo> createState() => _TelaJogoState();
@@ -17,6 +22,9 @@ class TelaJogo extends StatefulWidget {
 
 class _TelaJogoState extends State<TelaJogo> {
   late Rodada _rodada;
+
+  /// Rodadas que terminaram desde o começo ou desde o último intervalo. Rodada abandonada não conta.
+  int _rodadasJogadas = 0;
 
   @override
   void initState() {
@@ -42,7 +50,10 @@ class _TelaJogoState extends State<TelaJogo> {
     // Toque repetido ou em número fechado devolve a mesma rodada: não conta palpite.
     final proxima = palpitar(atual, n);
     if (identical(proxima, atual)) return;
-    setState(() => _rodada = proxima);
+    setState(() {
+      _rodada = proxima;
+      if (acabou(proxima)) _rodadasJogadas++;
+    });
     if (acabou(proxima)) {
       efeitos.derrota();
       _mostrarResultado();
@@ -60,20 +71,54 @@ class _TelaJogoState extends State<TelaJogo> {
       builder: (_) => _Resultado(rodada: _rodada),
     );
     if (!mounted) return;
+    if (horaDoIntervalo(rodadasJogadas: _rodadasJogadas, jogadores: widget.jogadores)) {
+      await _intervalo();
+      if (!mounted) return;
+    }
     _comecar(modo ?? _rodada.modo); // voltar do Android = mesmo modo
   }
 
+  Future<void> _intervalo() async {
+    final ambiente = widget.ambiente;
+    final fim = ambiente.agora().add(Duration(minutes: ambiente.preferencias.minutosIntervalo));
+    await ambiente.preferencias.salvarFimIntervalo(fim); // sobrevive ao app fechado
+    if (!mounted) return;
+    final jogadas = _rodadasJogadas;
+    setState(() => _rodadasJogadas = 0);
+    final navegador = Navigator.of(context);
+    await navegador.push(
+      MaterialPageRoute<void>(
+        builder: (_) => TelaIntervalo(ambiente: ambiente, fim: fim, rodadasJogadas: jogadas, aoSair: navegador.pop),
+      ),
+    );
+  }
+
+  /// Pergunta antes de jogar fora uma rodada com palpites.
+  Future<bool> _podeAbandonar() async {
+    if (_rodada.situacao != Situacao.jogando || _rodada.palpites == 0) return true;
+    final abandonar = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const _Confirmacao(),
+    );
+    return abandonar == true;
+  }
+
   Future<void> _trocarModo(Modo modo) async {
-    if (_rodada.situacao == Situacao.jogando && _rodada.palpites > 0) {
-      final abandonar = await showModalBottomSheet<bool>(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => const _Confirmacao(),
-      );
-      if (abandonar != true || !mounted) return;
-    }
+    if (!await _podeAbandonar() || !mounted) return;
     _comecar(modo);
   }
+
+  Future<void> _trocarJogadores() async {
+    if (!await _podeAbandonar() || !mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => TelaJogadores(ambiente: widget.ambiente)),
+    );
+  }
+
+  void _abrirConfiguracoes() => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => TelaConfiguracoes(ambiente: widget.ambiente)),
+      );
 
   void _mostrarRegras() => showModalBottomSheet<void>(
         context: context,
@@ -102,10 +147,11 @@ class _TelaJogoState extends State<TelaJogo> {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              _topo(),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Column(
@@ -132,6 +178,29 @@ class _TelaJogoState extends State<TelaJogo> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _topo() {
+    final rodada = acabou(_rodada) ? _rodadasJogadas : _rodadasJogadas + 1;
+    return Row(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Text(
+              'Rodada $rodada de ${rodadasAteIntervalo(widget.jogadores)} até o intervalo',
+              style: const TextStyle(fontSize: 13, color: Cores.textoApagado),
+            ),
+          ),
+        ),
+        IconButton(tooltip: 'Jogadores', onPressed: _trocarJogadores, icon: const Icon(Icons.group_outlined)),
+        IconButton(
+          tooltip: 'Configurações',
+          onPressed: _abrirConfiguracoes,
+          icon: const Icon(Icons.settings_outlined),
+        ),
+      ],
     );
   }
 

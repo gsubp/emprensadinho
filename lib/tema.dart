@@ -19,6 +19,7 @@ abstract final class Cores {
 
 ThemeData temaEmprensadinho() {
   const botao = Size(64, 52);
+  const textoBotao = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
   return ThemeData(
     colorScheme: const ColorScheme.dark(
       primary: Cores.destaque,
@@ -33,11 +34,13 @@ ThemeData temaEmprensadinho() {
       onError: Cores.textoPerdeu,
     ),
     scaffoldBackgroundColor: Cores.fundo,
+    appBarTheme: const AppBarTheme(backgroundColor: Cores.fundo),
     bottomSheetTheme: const BottomSheetThemeData(backgroundColor: Cores.superficie, showDragHandle: false),
-    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: botao)),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: botao, textStyle: textoBotao)),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: botao,
+        textStyle: textoBotao,
         foregroundColor: Cores.texto,
         side: const BorderSide(color: Cores.borda, width: 2),
       ),

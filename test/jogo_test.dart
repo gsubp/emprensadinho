@@ -1,15 +1,24 @@
 import 'package:emprensadinho/ambiente.dart';
 import 'package:emprensadinho/efeitos.dart';
-import 'package:emprensadinho/main.dart';
+import 'package:emprensadinho/preferencias.dart';
+import 'package:emprensadinho/tema.dart';
+import 'package:emprensadinho/telas/jogo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'apoio.dart';
 
-final ambiente = Ambiente(efeitos: Efeitos.silencioso(), aleatorio: Fixo(24)); // secreto 25
-
 Future<void> abrir(WidgetTester tester) async {
-  await tester.pumpWidget(EmprensadinhoApp(ambiente: ambiente));
+  SharedPreferences.setMockInitialValues({});
+  final ambiente = Ambiente(
+    preferencias: await Preferencias.carregar(),
+    efeitos: Efeitos.silencioso(),
+    aleatorio: Fixo(24), // secreto 25
+  );
+  await tester.pumpWidget(
+    MaterialApp(theme: temaEmprensadinho(), home: TelaJogo(ambiente: ambiente, jogadores: 4)),
+  );
   await tester.pumpAndSettle();
 }
 
