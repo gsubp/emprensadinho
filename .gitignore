@@ -1,0 +1,12 @@
+# Fora do repositório público
+ANALISE-ZERO-A-CINQUENTA.md
+.remember/
+.playwright-mcp/
+.github/modernize/
+.superpowers/
+
+# Assinatura (nunca no git)
+*.jks
+*.keystore
+key.properties
+*.senha
