@@ -1,20 +1,26 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
+import 'ambiente.dart';
+import 'efeitos.dart';
+import 'tema.dart';
+import 'telas/jogo.dart';
+
 void main() {
-  runApp(const MainApp());
+  runApp(EmprensadinhoApp(ambiente: Ambiente(efeitos: Efeitos(), aleatorio: Random())));
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+class EmprensadinhoApp extends StatelessWidget {
+  const EmprensadinhoApp({super.key, required this.ambiente});
+
+  final Ambiente ambiente;
 
   @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Text('Hello World!'),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Emprensadinho',
+        debugShowCheckedModeBanner: false,
+        theme: temaEmprensadinho(),
+        home: TelaJogo(ambiente: ambiente),
+      );
 }
