@@ -26,6 +26,10 @@ class _TelaJogoState extends State<TelaJogo> {
   /// Rodadas que terminaram desde o começo ou desde o último intervalo. Rodada abandonada não conta.
   int _rodadasJogadas = 0;
 
+  /// Quando o número foi escondido: o segundo toque do mesmo gesto não pode virar palpite no próprio número.
+  DateTime? _escondidoEm;
+  static const _folgaDepoisDeEsconder = Duration(milliseconds: 500);
+
   @override
   void initState() {
     super.initState();
@@ -43,10 +47,13 @@ class _TelaJogoState extends State<TelaJogo> {
     if (atual.situacao == Situacao.escondendo) {
       final proxima = esconder(atual, n);
       if (identical(proxima, atual)) return;
+      _escondidoEm = widget.ambiente.agora();
       setState(() => _rodada = proxima);
       efeitos.inicio();
       return;
     }
+    final escondidoEm = _escondidoEm;
+    if (escondidoEm != null && widget.ambiente.agora().difference(escondidoEm) < _folgaDepoisDeEsconder) return;
     // Toque repetido ou em número fechado devolve a mesma rodada: não conta palpite.
     final proxima = palpitar(atual, n);
     if (identical(proxima, atual)) return;
