@@ -10,3 +10,13 @@ ANALISE-ZERO-A-CINQUENTA.md
 *.keystore
 key.properties
 *.senha
+
+# Flutter / IDE
+.dart_tool/
+.flutter-plugins-dependencies
+/build/
+.idea/
+*.iml
+/android/app/debug
+/android/app/profile
+/android/app/release
