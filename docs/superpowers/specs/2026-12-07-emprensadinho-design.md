@@ -11,11 +11,7 @@ cada um toca num número de 1 a 50, a faixa vai fechando e quem tocar no número
 pessoal: não tem Play Store, anúncio, analytics, conta nem internet. A cada versão sai um APK no GitHub Releases, que
 os amigos baixam pelo link e instalam por cima da versão anterior.
 
-O funcionamento é inspirado no app "Zero a Cinquenta" (`com.rotech.dezeroacinquenta`), analisado em
-`ANALISE-ZERO-A-CINQUENTA.md`. A mecânica é a do jogo popular. **Nome, textos, sons, cores, fonte e ícone são nossos.**
-
-A análise fica **só na pasta local, fora do repositório público**. Ela traz IDs de anúncio e código reconstruído de um
-app comercial. *(Decisão de quem constrói.)*
+A mecânica é a do jogo popular. **Nome, textos, sons, cores, fonte e ícone são nossos.**
 
 Diferença pedida pelo usuário: o app pergunta quantos jogadores há e, a cada 3 rodadas por jogador, para o jogo para um
 **intervalo** com contagem regressiva. O intervalo pode ser pulado, e a duração fica nas configurações.
@@ -44,7 +40,7 @@ Diferença pedida pelo usuário: o app pergunta quantos jogadores há e, a cada 
 
 ## Anti-metas (falhou mesmo que "funcione")
 
-- Copiar do Zero a Cinquenta nome, frase, som, paleta ou ícone.
+- Copiar nome, frase, som, paleta ou ícone de outro app do mesmo jogo.
 - Uma versão nova que obriga o amigo a desinstalar a anterior, por chave de assinatura diferente ou `applicationId`
   trocado.
 - Chave de assinatura, senha ou `key.properties` no git, num repositório **público**.
@@ -90,7 +86,7 @@ WhatsApp).
 
 ## Regras do jogo (funções puras, `lib/jogo/regras.dart`)
 
-Reconstruídas do bytecode do app analisado e conferidas no relatório. O estado é imutável e a rodada tem:
+O estado é imutável e a rodada tem:
 
 | Campo | Significado |
 |-|-|
@@ -174,8 +170,7 @@ Abrir app ─► intervalo pendente (término > agora)? ─► sim: tela Interva
 
 - **Derrota:** o som escolhido pelo usuário, `~/Downloads/tmp61fq4oi1.mp3` (1,8 s, do "Botão de Memes"), copiado
   para `assets/sons/derrota.mp3` *(escolha do usuário)*. Ele toca quando alguém toca no número secreto e também quando
-  quem escondeu fica encurralado, porque os dois casos são o fim da rodada *(decisão de quem constrói)*. Na
-  comparação da forma de onda, ele não tem relação com os sons do app analisado (correlação próxima de 0).
+  quem escondeu fica encurralado, porque os dois casos são o fim da rodada *(decisão de quem constrói)*.
 - **Três sons nossos:** início da rodada, palpite e fim do intervalo. São gerados por um script no próprio repositório
   (tons sintetizados em WAV, curtos e pequenos) e commitados em `assets/sons/`.
 - **Vibração** com `HapticFeedback`:
@@ -230,8 +225,8 @@ tool/gerar_sons.py          gera assets/sons/{inicio,palpite,fim_intervalo}.wav 
 ## Git flow (features)
 
 1. `setup`: projeto Flutter, `applicationId`, ícone e nome, `CLAUDE.md`, README e este documento.
-   - O `.gitignore` deixa de fora: a análise (`ANALISE-ZERO-A-CINQUENTA.md`), `.remember/`, `.playwright-mcp/` (tem os
-     XAPKs baixados do APKPure, que não podem ir para um repositório público) e `.github/modernize/` (hooks de uma
+   - O `.gitignore` deixa de fora: anotações locais, `.remember/`, `.playwright-mcp/` (tem arquivos
+     baixados que não podem ir para um repositório público) e `.github/modernize/` (hooks de uma
      extensão do editor, com telemetria, que não são do projeto).
    - Antes do primeiro commit, quem constrói confere com `git status` que só entrou o que é do projeto.
 2. `jogo`: regras com testes, tela de jogo, sons e vibração.
@@ -243,8 +238,7 @@ aparece no release.
 
 ## Visual
 
-Não há canvas aprovado. Telas limpas, escuras ou claras a critério de quem constrói, com **paleta e fonte próprias,
-diferentes das do app analisado** (lá: roxo `#0F0D1A`/`#7C5CFF`, amarelo `#FFD23F` e Nunito). Números grandes, fáceis de
+Não há canvas aprovado. Telas limpas, escuras ou claras a critério de quem constrói, com **paleta e fonte próprias**. Números grandes, fáceis de
 tocar no meio da roda. O ícone é desenhado por nós: um ícone adaptativo simples com o número 50 ou duas setas fechando.
 *(Decisão de quem constrói.)*
 
