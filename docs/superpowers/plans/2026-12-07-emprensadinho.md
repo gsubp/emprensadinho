@@ -30,9 +30,9 @@ GitHub Actions.
   - Identificadores do domínio, textos da tela e commits.
   - Commits no formato `tipo: descrição`, terminando com a linha
     `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
-- **Conteúdo próprio:** nada de frase, som, paleta, fonte ou ícone do Zero a Cinquenta. Os textos ficam abaixo, e só
+- **Conteúdo próprio:** nada de frase, som, paleta, fonte ou ícone de outro app do mesmo jogo. Os textos ficam abaixo, e só
   o `derrota.mp3` vem de fora, escolhido pelo usuário.
-- **Repositório público:** chave, senha, `key.properties`, `ANALISE-ZERO-A-CINQUENTA.md`, `.remember/`,
+- **Repositório público:** chave, senha, `key.properties`, a análise local, `.remember/`,
   `.playwright-mcp/` e `.github/modernize/` **nunca** entram no git.
 - **Medidas:** alvos de toque com pelo menos 48 dp, e tudo cabendo em 360 × 640 dp.
 - **Fechar feature** (repetido no fim de cada feature, com `<nome>` e o título):
@@ -94,7 +94,7 @@ GitHub Actions.
 
 - [ ] **Passo 1: criar o repositório git e o git flow.**
   - `git init -b main`.
-  - `.gitignore` da raiz com: `ANALISE-ZERO-A-CINQUENTA.md`, `.remember/`, `.playwright-mcp/`, `.github/modernize/`,
+  - `.gitignore` da raiz com: a análise local, `.remember/`, `.playwright-mcp/`, `.github/modernize/`,
     `*.jks`, `*.keystore` e `key.properties`.
   - Commit `docs: design e plano do Emprensadinho` com `.gitignore`, `docs/`.
   - Configurar o git flow: `git flow init -d`, depois `git config gitflow.branch.master main` e
@@ -126,7 +126,7 @@ GitHub Actions.
     Esperado: `dev.gsubp.emprensadinho`, `Emprensadinho` e `26`.
 - [ ] **Passo 7: commitar.**
   - `git status`. Esperado: nenhum arquivo de `.remember/`, `.playwright-mcp/`, `.github/modernize/` nem
-    `ANALISE-ZERO-A-CINQUENTA.md`.
+    da análise local.
   - Commit `chore: projeto Flutter do Emprensadinho`.
   - Fechar a feature `setup` com o título `chore: projeto Flutter do Emprensadinho`.
 
@@ -232,7 +232,7 @@ GitHub Actions.
   class TelaJogo extends StatefulWidget { const TelaJogo({super.key, required this.ambiente}); }
   class EmprensadinhoApp extends StatelessWidget { const EmprensadinhoApp({super.key, required this.ambiente}); } // home: TelaJogo
   ```
-- **Paleta**, que é decisão do plano e difere do app analisado:
+- **Paleta**, que é decisão do plano:
 
   | Nome | Cor |
   |-|-|
